@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sandbox_app1/models/goods.dart';
 
 class GoodsTile extends StatelessWidget {
+  const new({super.key, required this._goods, required this.onTap});
+
   final void Function()? onTap;
   final Goods _goods;
-
-  const new({super.key, required this._goods, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

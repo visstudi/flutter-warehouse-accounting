@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sandbox_app1/components/bottom_nav_bar.dart';
 import 'package:sandbox_app1/models/user.dart';
 import 'package:sandbox_app1/pages/account_page.dart';

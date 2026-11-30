@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sandbox_app1/components/qr_dialog.dart';
 import 'package:sandbox_app1/models/goods.dart';

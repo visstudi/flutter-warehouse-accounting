@@ -1,0 +1,53 @@
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sandbox_app1/domain/models/product.dart';
+
+class ProductTile extends StatelessWidget {
+  const new({super.key, required this._product, required this.onTap});
+
+  final Product _product;
+  final void Function()? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15),
+          color: Colors.grey[300],
+        ),
+        height: 100,
+        child: Row(
+          spacing: 10,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: Image.asset(_product.imageUrl),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _product.name,
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                  ),
+                  Text(
+                    _product.description,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 3,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
