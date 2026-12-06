@@ -1,9 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:sandbox_app1/routing/routes.dart';
-import 'package:sandbox_app1/ui/auth/login/view_models/login_viewmodel.dart';
-import 'package:sandbox_app1/utils/exceptions.dart';
+import 'package:warehouse_accounting_app/routing/routes.dart';
+import 'package:warehouse_accounting_app/ui/auth/login/view_models/login_viewmodel.dart';
+import 'package:warehouse_accounting_app/utils/exceptions.dart';
 
 class LoginScreen extends StatefulWidget {
   const new({super.key});

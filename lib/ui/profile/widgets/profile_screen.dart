@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:sandbox_app1/ui/profile/view_models/profile_viewmodel.dart';
+import 'package:warehouse_accounting_app/ui/profile/view_models/profile_viewmodel.dart';
 
 class ProfileScreen extends StatelessWidget {
   const new({super.key});
@@ -15,7 +15,26 @@ class ProfileScreen extends StatelessWidget {
         backgroundColor: Colors.grey[200],
         title: const Text('Профиль'),
       ),
-      body: SafeArea(child: Placeholder()),
+      body: SafeArea(
+        child: Center(
+          child: Column(
+            spacing: 10,
+            children: [
+              Text(vm.user?.name ?? "null"),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                onPressed: () {
+                  vm.logout();
+                },
+                child: Row(
+                  spacing: 10,
+                  children: [Icon(Icons.logout), const Text("Выйти")],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

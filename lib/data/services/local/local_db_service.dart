@@ -1,9 +1,8 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:sandbox_app1/domain/models/product.dart';
-import 'package:sandbox_app1/domain/models/user.dart';
-import 'package:sandbox_app1/utils/exceptions.dart';
+import 'package:warehouse_accounting_app/domain/models/product.dart';
+import 'package:warehouse_accounting_app/domain/models/user.dart';
 import 'package:sqflite/sqflite.dart';
 
 class LocalDbService {
@@ -15,15 +14,24 @@ class LocalDbService {
     return openDatabase(
       'local_database.db',
       version: 1,
+      onConfigure: (db) async {
+        await db.execute('PRAGMA foreign_keys = ON');
+      },
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE products (
-            id INTEGER PRIMARY KEY,
-            name TEXT,
+            id TEXT NOT NULL PRIMARY KEY,
+            name TEXT UNIQUE,
             description TEXT,
-            imageUrl TEXT,
-            status TEXT
-          );
+            image_url TEXT,
+            status TEXT,
+            taken_at TEXT,
+            taken_by INTEGER,
+            CONSTRAINT fk_taken_by
+              FOREIGN KEY (taken_by)
+              REFERENCES users(id)
+              ON DELETE SET NULL
+          )
         ''');
 
         await db.execute('''
@@ -31,8 +39,9 @@ class LocalDbService {
             id INTEGER PRIMARY KEY,
             name TEXT,
             login TEXT UNIQUE,
-            password TEXT
-          );
+            password TEXT,
+            role TEXT
+          )
         ''');
 
         await db.insert(
@@ -42,6 +51,7 @@ class LocalDbService {
             name: 'admin',
             login: 'admin@admin.com',
             password: 'admin',
+            role: UserRole.admin,
           ).toMap(),
         );
       },
@@ -49,20 +59,54 @@ class LocalDbService {
   }
 
   // Products
-  Future<void> insertProduct(Product product) async {
+  Future<void> upsertProduct(Product product) async {
     final db = await _getDatabase();
-    await db.insert('products', product.toMap());
+    await db.insert(
+      'products',
+      product.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<List<Product>> getProducts() async {
     final db = await _getDatabase();
-    final result = await db.query('products');
+    final result = await db.rawQuery('''
+    SELECT 
+      p.id,
+      p.name,
+      p.description,
+      p.image_url,
+      p.status,
+      p.taken_at,
+      u.id as taken_by_id,
+      u.name as taken_by_name
+    FROM products p
+    LEFT JOIN users u
+    ON p.taken_by = u.id
+    ''');
     return result.map((row) => Product.fromMap(row)).toList();
   }
 
-  Future<Product?> getProductById(int id) async {
+  Future<Product?> getProductById(String id) async {
     final db = await _getDatabase();
-    final result = await db.query('products', where: 'id = ?', whereArgs: [id]);
+    final result = await db.rawQuery(
+      '''
+      SELECT 
+        p.id,
+        p.name,
+        p.description,
+        p.image_url,
+        p.status,
+        p.taken_at,
+        u.id as taken_by_id,
+        u.name as taken_by_name
+      FROM products p
+      LEFT JOIN users u
+      ON p.taken_by = u.id
+      WHERE p.id = ?
+    ''',
+      [id],
+    );
 
     if (result.isNotEmpty) {
       return Product.fromMap(result.first);
@@ -71,7 +115,7 @@ class LocalDbService {
     return null;
   }
 
-  Future<void> deleteProduct(int id) async {
+  Future<void> deleteProduct(String id) async {
     final db = await _getDatabase();
     await db.delete('products', where: 'id = ?', whereArgs: [id]);
   }
@@ -82,19 +126,24 @@ class LocalDbService {
     await db.insert('users', user.toMap());
   }
 
-  Future<User?> getUserByLoginPassword(String login, String password) async {
+  Future<User?> getUserByLoginPassword(String login, String? password) async {
     final db = await _getDatabase();
 
-    final result = await db.query(
-      'users',
-      where: 'login = ? AND password = ?',
-      whereArgs: [login, sha256.convert(utf8.encode(password)).toString()],
-    );
+    late final List<Map<String, Object?>> result;
+    if (password != null) {
+      result = await db.query(
+        'users',
+        where: 'login = ? AND password = ?',
+        whereArgs: [login, sha256.convert(utf8.encode(password)).toString()],
+      );
+    } else {
+      result = await db.query('users', where: 'login = ?', whereArgs: [login]);
+    }
 
     if (result.isNotEmpty) {
       return User.fromMap(result.first);
     }
 
-    throw LoginException('Неверный логин или пароль');
+    return null;
   }
 }

@@ -2,12 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:sandbox_app1/domain/models/product.dart';
-import 'package:sandbox_app1/ui/products/view_models/products_add_viewmodel.dart';
+import 'package:warehouse_accounting_app/domain/models/product.dart';
+import 'package:warehouse_accounting_app/ui/products/view_models/products_add_viewmodel.dart';
 
 const Map<ProductStatus, String> productStatusLabels = {
   ProductStatus.free: "Свободен",
-  ProductStatus.occupied: "Занят",
+  ProductStatus.taken: "Занят",
 };
 
 class ProductsAddScreen extends StatefulWidget {
@@ -23,6 +23,8 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
   final TextEditingController _descriptionController = TextEditingController();
 
   Set<ProductStatus> productStatus = {ProductStatus.free};
+
+  static const double _fadeHeight = 20;
 
   void _submitForm() {
     if (_formKey.currentState!.validate()) {
@@ -41,6 +43,18 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
 
       _nameController.clear();
       _descriptionController.clear();
+
+      if (vm.id != null) {
+        context.pop();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Товар успешно добавлен"),
+            duration: Duration(seconds: 2),
+            persist: false,
+          ),
+        );
+      }
     }
   }
 
@@ -50,157 +64,152 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
       backgroundColor: Colors.grey[200],
       appBar: AppBar(
         backgroundColor: Colors.grey[200],
-        title: Text(
-          "Добавление товара",
-          // style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
-        ),
+        title: Text("Добавление товара"),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(15),
-        child: SafeArea(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
+      body: SafeArea(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (Rect bounds) {
+                  final start = ((bounds.height - _fadeHeight) / bounds.height)
+                      .clamp(0.0, 1.0);
+                  return LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: const [
+                      Colors.black,
+                      Colors.black,
+                      Colors.transparent,
+                    ],
+                    stops: [0.0, start, 1.0],
+                  ).createShader(bounds);
+                },
                 child: SingleChildScrollView(
                   physics: BouncingScrollPhysics(),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        spacing: 20,
-                        children: [
-                          // Name field
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 10,
-                            children: [
-                              Text(
-                                "Название товара:",
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              TextFormField(
-                                validator: (value) {
-                                  if (value == null || value == "") {
-                                    return "Введите название товара";
-                                  }
-                                  return null;
-                                },
-                                controller: _nameController,
-                                decoration: InputDecoration(
-                                  hint: Text("Название товара"),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          // Description field
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 10,
-                            children: [
-                              Text(
-                                "Описание товара:",
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              TextFormField(
-                                controller: _descriptionController,
-                                decoration: InputDecoration(
-                                  hint: Text("Описание товара"),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                maxLines: 10,
-                                minLines: 10,
-                              ),
-                            ],
-                          ),
-
-                          // Goods status
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            spacing: 10,
-                            children: [
-                              Text(
-                                "Статус:",
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              SegmentedButton(
-                                style: SegmentedButton.styleFrom(
-                                  backgroundColor: Colors.grey[200],
-                                  foregroundColor: Colors.black,
-                                  selectedBackgroundColor:
-                                      (productStatus.first ==
-                                          ProductStatus.free)
-                                      ? Colors.green
-                                      : Colors.red,
-                                  selectedForegroundColor: Colors.white,
-                                ),
-                                showSelectedIcon: false,
-                                selected: productStatus,
-                                onSelectionChanged:
-                                    (Set<ProductStatus> newStatus) {
-                                      setState(() {
-                                        productStatus = {newStatus.first};
-                                      });
-                                    },
-                                segments: productStatusLabels.entries
-                                    .map<ButtonSegment<ProductStatus>>(
-                                      (entry) => ButtonSegment<ProductStatus>(
-                                        value: entry.key,
-                                        label: Text(entry.value),
-                                      ),
-                                    )
-                                    .toList(),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
+                    padding: const EdgeInsets.only(bottom: _fadeHeight),
+                    child: _form(),
                   ),
                 ),
               ),
+            ),
 
-              Row(
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   FilledButton(
                     onPressed: () => context.pop(),
                     child: Text("Назад"),
                   ),
-                  // FilledButton(
-                  //   onPressed: () {
-                  //     if (_saveForm()) {
-                  //       QRDialog.showQRDialog(
-                  //         context,
-                  //         _goodsName,
-                  //         _goodsDescription,
-                  //       );
-                  //     }
-                  //   },
-                  //   child: Icon(Icons.qr_code),
-                  // ),
                   FilledButton(onPressed: _submitForm, child: Text("Добавить")),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _form() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          spacing: 10,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 10,
+              children: [
+                Text(
+                  "Название товара:",
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                ),
+                TextFormField(
+                  validator: (value) {
+                    if (value == null || value == "") {
+                      return "Введите название товара";
+                    }
+                    return null;
+                  },
+                  controller: _nameController,
+                  decoration: InputDecoration(
+                    hint: Text("Название товара"),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 10,
+              children: [
+                Text(
+                  "Описание товара:",
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                ),
+                TextFormField(
+                  controller: _descriptionController,
+                  decoration: InputDecoration(
+                    hint: Text("Описание товара"),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  maxLines: 10,
+                  minLines: 10,
+                ),
+              ],
+            ),
+
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              spacing: 10,
+              children: [
+                Text(
+                  "Статус:",
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                ),
+                SegmentedButton(
+                  style: SegmentedButton.styleFrom(
+                    backgroundColor: Colors.grey[200],
+                    foregroundColor: Colors.black,
+                    selectedBackgroundColor:
+                        (productStatus.first == ProductStatus.free)
+                        ? Colors.green
+                        : Colors.red,
+                    selectedForegroundColor: Colors.white,
+                  ),
+                  showSelectedIcon: false,
+                  selected: productStatus,
+                  onSelectionChanged: (Set<ProductStatus> newStatus) {
+                    setState(() {
+                      productStatus = {newStatus.first};
+                    });
+                  },
+                  segments: productStatusLabels.entries
+                      .map<ButtonSegment<ProductStatus>>(
+                        (entry) => ButtonSegment<ProductStatus>(
+                          value: entry.key,
+                          label: Text(entry.value),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

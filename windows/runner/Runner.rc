@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "sandbox_app1" "\0"
+            VALUE "FileDescription", "warehouse_accounting_app" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "sandbox_app1" "\0"
+            VALUE "InternalName", "warehouse_accounting_app" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "sandbox_app1.exe" "\0"
-            VALUE "ProductName", "sandbox_app1" "\0"
+            VALUE "OriginalFilename", "warehouse_accounting_app.exe" "\0"
+            VALUE "ProductName", "warehouse_accounting_app" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

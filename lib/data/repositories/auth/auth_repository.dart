@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:warehouse_accounting_app/domain/models/user.dart';
 
 abstract class AuthRepository extends ChangeNotifier {
   Future<bool> get isAuthenticated;
@@ -12,4 +13,6 @@ abstract class AuthRepository extends ChangeNotifier {
     required String email,
     required String password,
   });
+
+  User? get currentUser;
 }

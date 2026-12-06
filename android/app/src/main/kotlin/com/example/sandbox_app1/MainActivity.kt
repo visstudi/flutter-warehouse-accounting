@@ -1,4 +1,4 @@
-package com.example.sandbox_app1
+package com.example.warehouse_accounting_app
 
 import io.flutter.embedding.android.FlutterActivity
 

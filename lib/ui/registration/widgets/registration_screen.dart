@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:sandbox_app1/routing/routes.dart';
-import 'package:sandbox_app1/ui/registration/viewmodels/registration_viewmodel.dart';
+import 'package:warehouse_accounting_app/routing/routes.dart';
+import 'package:warehouse_accounting_app/ui/registration/viewmodels/registration_viewmodel.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const new({super.key});
@@ -31,7 +31,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       final vm = context.read<RegistrationViewModel>();
 
       if (password != passwordConfirmation) {
-        vm.error = "Пароль и его подтверждение не совпадают";
+        vm.setError("Пароль и его подтверждение не совпадают");
         return;
       }
 
@@ -45,14 +45,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         ).showSnackBar(SnackBar(content: Text("Регистрация прошла успешно!")));
         context.go(Routes.login);
       } else {
-        vm.error = "Ошибка регистрации: ${vm.error}";
+        vm.setError(vm.error);
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.read<RegistrationViewModel>();
+    final vm = context.watch<RegistrationViewModel>();
 
     return Scaffold(
       body: Center(
@@ -156,7 +156,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   ),
 
                   if (vm.error != null)
-                    Text(vm.error!, style: TextStyle(color: Colors.red)),
+                    Text(
+                      vm.error!,
+                      style: TextStyle(color: Colors.red),
+                      textAlign: TextAlign.center,
+                    ),
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,

@@ -1,9 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:sandbox_app1/routing/routes.dart';
-import 'package:sandbox_app1/ui/products/view_models/products_viewmodel.dart';
-import 'package:sandbox_app1/ui/products/widgets/pruduct_tile.dart';
+import 'package:warehouse_accounting_app/routing/routes.dart';
+import 'package:warehouse_accounting_app/ui/products/view_models/products_viewmodel.dart';
+import 'package:warehouse_accounting_app/ui/products/widgets/pruduct_tile.dart';
 
 class ProductsScreen extends StatelessWidget {
   const new({super.key});
@@ -40,16 +40,19 @@ class ProductsScreen extends StatelessWidget {
                 }
 
                 return ListView.separated(
-                  physics: BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
+                  physics: AlwaysScrollableScrollPhysics(
+                    parent: ClampingScrollPhysics(),
                   ),
                   itemCount: vm.products.length,
                   itemBuilder: (context, index) {
                     final product = vm.products[index];
                     return ProductTile(
                       product: product,
-                      onTap: () =>
-                          context.push(Routes.productDetailsWithId(product.id)),
+                      onTap: () => context.pushNamed(
+                        Routes.productDetailsName,
+                        pathParameters: {'id': product.id},
+                        queryParameters: {'canChangeStatus': 'false'},
+                      ),
                     );
                   },
                   separatorBuilder: (context, index) => SizedBox(height: 10),
@@ -59,10 +62,12 @@ class ProductsScreen extends StatelessWidget {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.add),
-        onPressed: () => context.push(Routes.productAdd),
-      ),
+      floatingActionButton: vm.canAddProduct
+          ? FloatingActionButton(
+              child: Icon(Icons.add),
+              onPressed: () => context.pushNamed(Routes.productAddName),
+            )
+          : null,
     );
   }
 }

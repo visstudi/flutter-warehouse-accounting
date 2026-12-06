@@ -1,10 +1,12 @@
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:sandbox_app1/config/dependencies.dart';
-import 'package:sandbox_app1/routing/router.dart';
-import 'package:sandbox_app1/ui/core/themes/theme.dart';
+import 'package:warehouse_accounting_app/config/dependencies.dart';
+import 'package:warehouse_accounting_app/routing/router.dart';
+import 'package:warehouse_accounting_app/ui/core/themes/theme.dart';
 
-void main() {
+void main() async {
+  await initializeDateFormatting('ru_RU', null);
   runApp(MultiProvider(providers: providers, child: const MainApp()));
 }
 

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sandbox_app1/domain/models/product.dart';
+import 'package:warehouse_accounting_app/domain/models/product.dart';
 
 class ProductTile extends StatelessWidget {
   const new({super.key, required this._product, required this.onTap});
@@ -22,11 +22,14 @@ class ProductTile extends StatelessWidget {
         child: Row(
           spacing: 10,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(15),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Image.asset(_product.imageUrl),
+            Hero(
+              tag: 'product-${_product.id}',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Image.asset(_product.imageUrl),
+                ),
               ),
             ),
             Expanded(

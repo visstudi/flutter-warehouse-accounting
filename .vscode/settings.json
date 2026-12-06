@@ -1,5 +1,5 @@
 {
-  "cmake.sourceDirectory": "D:/flutter/sandbox_app1/windows",
+  "cmake.sourceDirectory": "D:/flutter/warehouse_accounting_app/windows",
   "editor.formatOnSave": true,
   "[dart]": {
     "editor.defaultFormatter": "Dart-Code.dart-code"

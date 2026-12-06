@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:sandbox_app1/data/repositories/auth/auth_repository.dart';
-import 'package:sandbox_app1/utils/exceptions.dart';
+import 'package:warehouse_accounting_app/data/repositories/auth/auth_repository.dart';
+import 'package:warehouse_accounting_app/utils/exceptions.dart';
 
 class LoginViewModel extends ChangeNotifier {
   LoginViewModel({required this._authRepository});

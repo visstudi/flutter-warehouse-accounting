@@ -1,11 +1,22 @@
 import 'package:flutter/foundation.dart';
-import 'package:sandbox_app1/data/repositories/products/product_repository.dart';
-import 'package:sandbox_app1/domain/models/product.dart';
+import 'package:uuid/uuid.dart';
+import 'package:warehouse_accounting_app/data/repositories/auth/auth_repository.dart';
+import 'package:warehouse_accounting_app/data/repositories/products/product_repository.dart';
+import 'package:warehouse_accounting_app/domain/models/product.dart';
 
 class ProductsAddViewModel extends ChangeNotifier {
-  ProductsAddViewModel({required this._productRepository});
+  ProductsAddViewModel({
+    required this._productRepository,
+    required this._authRepository,
+    required this._id,
+  });
 
+  final AuthRepository _authRepository;
   final ProductRepository _productRepository;
+
+  final String? _id;
+
+  String? get id => _id;
 
   Future<void> addProduct({
     required String name,
@@ -14,13 +25,16 @@ class ProductsAddViewModel extends ChangeNotifier {
     required ProductStatus status,
   }) async {
     final newProduct = Product(
-      id: 0,
+      id: _id ?? Uuid().v4(),
       name: name,
       description: description,
       imageUrl: imageUrl,
       status: status,
+      takenAt: status == ProductStatus.taken ? DateTime.now() : null,
+      takenByName: _authRepository.currentUser?.name,
+      takenById: _authRepository.currentUser?.id,
     );
 
-    await _productRepository.addProduct(newProduct);
+    await _productRepository.addOrUpdateProduct(newProduct);
   }
 }

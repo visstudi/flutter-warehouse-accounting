@@ -9,5 +9,8 @@ abstract final class Routes {
   static const productAdd = '$products/$productAddRelative';
   static const productAddRelative = 'add';
 
-  static String productDetailsWithId(int id) => '/products/$id';
+  static const productDetailsName = 'productDetails';
+  static const productAddName = 'productAdd';
+
+  static String productDetailsWithId(String id) => '/products/$id';
 }

@@ -1,37 +1,73 @@
-enum ProductStatus { free, occupied }
+enum ProductStatus { free, taken }
 
 class Product {
-  final int id;
-  final String name;
-  final String description;
-  final String imageUrl;
-  final ProductStatus status;
-
   Product({
     required this.id,
     required this.name,
     required this.description,
     required this.imageUrl,
     required this.status,
+    this.takenAt,
+    this.takenByName,
+    this.takenById,
   });
 
-  factory Product.fromMap(Map<String, dynamic> map) => Product(
-    id: map['id'],
-    name: map['name'],
-    description: map['description'],
-    imageUrl: map['imageUrl'],
-    status: map['status'] == 'free'
-        ? ProductStatus.free
-        : ProductStatus.occupied,
-  );
+  final String id;
+  final String name;
+  final String description;
+  final String imageUrl;
+  final ProductStatus status;
+  final DateTime? takenAt;
+  final String? takenByName;
+  final int? takenById;
+
+  Product copyWith({
+    String? id,
+    String? name,
+    String? description,
+    String? imageUrl,
+    ProductStatus? status,
+    DateTime? takenAt,
+    String? takenByName,
+    int? takenById,
+  }) {
+    return Product(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      imageUrl: imageUrl ?? this.imageUrl,
+      status: status ?? this.status,
+      takenAt: takenAt ?? this.takenAt,
+      takenByName: takenByName ?? this.takenByName,
+      takenById: takenById ?? this.takenById,
+    );
+  }
+
+  factory Product.fromMap(Map<String, dynamic> map) {
+    String? takenAt = map['taken_at'];
+    return Product(
+      id: map['id'] as String,
+      name: map['name'] as String,
+      description: map['description'] as String,
+      imageUrl: map['image_url'] as String,
+      status: map['status'] == 'free'
+          ? ProductStatus.free
+          : ProductStatus.taken,
+      takenAt: takenAt != null ? DateTime.parse(takenAt) : null,
+      takenByName: map['taken_by_name'] as String?,
+      takenById: map['taken_by_id'] as int?,
+    );
+  }
 
   Map<String, dynamic> toMap() {
     return {
-      // 'id': id, - Autoincrement
+      'id': id,
       'name': name,
       'description': description,
-      'imageUrl': imageUrl,
+      'image_url': imageUrl,
       'status': status == ProductStatus.free ? 'free' : 'occupied',
+      'taken_at': takenAt?.toIso8601String(),
+      'taken_by': takenById,
     };
   }
 }

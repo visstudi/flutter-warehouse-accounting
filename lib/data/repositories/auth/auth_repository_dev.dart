@@ -1,31 +1,26 @@
-import 'dart:convert';
-
-import 'package:crypto/crypto.dart';
-import 'package:sandbox_app1/data/repositories/auth/auth_repository.dart';
-import 'package:sandbox_app1/data/services/local/local_db_service.dart';
-import 'package:sandbox_app1/domain/models/user.dart';
-import 'package:sandbox_app1/utils/exceptions.dart';
+import 'package:warehouse_accounting_app/data/repositories/auth/auth_repository.dart';
+import 'package:warehouse_accounting_app/data/services/local/local_db_service.dart';
+import 'package:warehouse_accounting_app/domain/models/user.dart';
+import 'package:warehouse_accounting_app/utils/exceptions.dart';
 
 class AuthRepositoryDev extends AuthRepository {
   AuthRepositoryDev({required this._localDbService});
 
   final LocalDbService _localDbService;
   bool _isAuthenticated = false;
-  User? user;
+  User? _user;
 
   @override
   Future<bool> get isAuthenticated => Future.value(_isAuthenticated);
 
   @override
   Future<void> login({required String email, required String password}) async {
-    try {
-      user = await _localDbService.getUserByLoginPassword(email, password);
+    _user = await _localDbService.getUserByLoginPassword(email, password);
 
-      if (user != null) {
-        _isAuthenticated = true;
-        notifyListeners();
-      }
-    } catch (e) {
+    if (_user != null) {
+      _isAuthenticated = true;
+      notifyListeners();
+    } else {
       throw LoginException("Неверный логин или пароль");
     }
   }
@@ -43,10 +38,24 @@ class AuthRepositoryDev extends AuthRepository {
     required String password,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
+      await _localDbService.getUserByLoginPassword(email, null).then((user) {
+        if (user != null) {
+          throw RegistrationException(
+            "Пользователь с таким email уже существует",
+          );
+        }
+      });
+
+      await _localDbService.insertUser(
+        User.create(name: name, login: email, password: password),
+      );
+
       notifyListeners();
     } catch (e) {
       throw RegistrationException("Ошибка регистрации: ${e.toString()}");
     }
   }
+
+  @override
+  User? get currentUser => _user;
 }
