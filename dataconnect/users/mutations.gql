@@ -1,0 +1,7 @@
+mutation CreateProfile($name: String!) @auth(level: USER) {
+  user_insert(data: { id_expr: "auth.uid", name: $name, role: "user" })
+}
+
+mutation SetUserRole($id: String!, $role: String!) @auth(level: NO_ACCESS) {
+  user_update(id: $id, data: { role: $role })
+}

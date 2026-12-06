@@ -2,11 +2,17 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:warehouse_accounting_app/config/dependencies.dart';
+import 'package:warehouse_accounting_app/firebase_options.dart';
 import 'package:warehouse_accounting_app/routing/router.dart';
 import 'package:warehouse_accounting_app/ui/core/themes/theme.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-void main() async {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
   await initializeDateFormatting('ru_RU', null);
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   runApp(MultiProvider(providers: providers, child: const MainApp()));
 }
 

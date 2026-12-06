@@ -1,0 +1,5 @@
+connectorId: products
+generate:
+  dartSdk:
+    outputDir: "../../lib/dataconnect_generated/products"
+    package: products_connector

@@ -1,0 +1,5 @@
+type User @table(name: "users", key: "id") {
+  id: String! @default(expr: "auth.uid")
+  name: String
+  role: String
+}

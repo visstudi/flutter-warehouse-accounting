@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "897986209999",
+    "project_id": "warehouse-accounting-d072c",
+    "storage_bucket": "warehouse-accounting-d072c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:897986209999:android:776ffda19f3eff4aacafba",
+        "android_client_info": {
+          "package_name": "com.example.warehouse_accounting_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBTWl3E8u8dhCD6YnNye6PbMOdnAQ9QXX8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

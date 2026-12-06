@@ -1,0 +1,34 @@
+mutation CreateProduct($name: String!, $description: String, $imageUrl: String)
+@auth(level: USER)
+@transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      role @check(expr: "this in ['worker', 'admin']")
+    }
+  }
+  product_insert(
+    data: {
+      name: $name
+      description: $description
+      imageUrl: $imageUrl
+      status: "available"
+    }
+  )
+}
+
+mutation UpdateProductStatus(
+  $id: UUID!
+  $status: String!
+  $takenAt: Timestamp
+  $takenById: String
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      role @check(expr: "this in ['worker', 'admin']")
+    }
+  }
+  product_updateMany(
+    where: { id: { eq: $id } }
+    data: { status: $status, takenAt: $takenAt, takenById: $takenById }
+  )
+}

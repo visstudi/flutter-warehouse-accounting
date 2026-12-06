@@ -1,0 +1,10 @@
+type Product @table(name: "products", key: "id") {
+  id: UUID! @default(expr: "uuidV4()")
+  name: String @unique
+  description: String
+  imageUrl: String
+  status: String
+  takenAt: Timestamp
+  takenById: String @col(name: "taken_by")
+  takenBy: User @ref(fields: "takenById", references: "id")
+}

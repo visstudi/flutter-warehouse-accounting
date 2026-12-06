@@ -1,0 +1,31 @@
+query ListProducts
+@auth(level: USER, insecureReason: "Any user can list products") {
+  products {
+    id
+    name
+    description
+    imageUrl
+    status
+    takenAt
+    takenBy {
+      id
+      name
+    }
+  }
+}
+
+query GetProduct($id: UUID!)
+@auth(level: USER, insecureReason: "Any user can get product info") {
+  product(key: { id: $id }) {
+    id
+    name
+    description
+    imageUrl
+    status
+    takenAt
+    takenBy {
+      id
+      name
+    }
+  }
+}
