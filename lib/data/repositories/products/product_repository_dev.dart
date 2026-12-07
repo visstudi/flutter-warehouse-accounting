@@ -18,12 +18,10 @@ class ProductRepositoryDev extends ProductRepository {
   }
 
   @override
-  Future<void> addOrUpdateProduct(Product product) {
-    return _localDbService.upsertProduct(product);
+  Future<void> createOrUpdateProductStatus(Product product) {
+    return _localDbService.upsertProducts([product]);
   }
 
   @override
-  Future<void> delete(String id) {
-    return _localDbService.deleteProduct(id);
-  }
+  Future<void> sync() async {}
 }

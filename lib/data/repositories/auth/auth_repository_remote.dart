@@ -5,6 +5,7 @@ import 'package:warehouse_accounting_app/data/services/remote/firebase_auth_serv
 import 'package:warehouse_accounting_app/data/services/remote/firebase_sql_connect_service.dart';
 import 'package:warehouse_accounting_app/domain/models/user.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:warehouse_accounting_app/utils/exceptions.dart';
 
 class AuthRepositoryRemote extends AuthRepository {
   AuthRepositoryRemote({
@@ -30,20 +31,30 @@ class AuthRepositoryRemote extends AuthRepository {
         _currentUser = await _loadProfile();
         notifyListeners();
       } catch (e) {
-        return false;
+        throw Exception('Authorized with no profile loaded');
       }
     }
-    return true;
-  };
 
-  @override
-  Future<void> login({required String email, required String password}) {
-    
+    return true;
   }
 
   @override
-  Future<void> logout() {
-    throw UnimplementedError();
+  Future<void> login({required String email, required String password}) async {
+    try {
+      await _firebaseAuthService.signIn(email, password);
+    } on fb.FirebaseAuthException catch (e) {
+      throw LoginException(
+        'Ошибка входа: ${e.code == 'invalid-credential' ? 'неверный логин или пароль' : e.message}',
+      );
+    }
+    await _completeSignIn();
+  }
+
+  @override
+  Future<void> logout() async {
+    await _firebaseAuthService.signOut();
+    _currentUser = null;
+    notifyListeners();
   }
 
   @override
@@ -51,11 +62,33 @@ class AuthRepositoryRemote extends AuthRepository {
     required String name,
     required String email,
     required String password,
-  }) {
-    throw UnimplementedError();
+  }) async {
+    try {
+      await _firebaseAuthService.signUp(email, password);
+    } on fb.FirebaseAuthException catch (e) {
+      throw RegistrationException('Ошибка регистрации: ${e.message}');
+    }
+    await _completeSignIn(name: name);
   }
 
-  Future<User> _loadProfile() async {
-    
+  Future<User> _loadProfile({String? name}) async {
+    var profile = await _firebaseSqlConnectService.getMyProfile();
+    if (profile == null) {
+      await _firebaseSqlConnectService.createProfile(name: name);
+      profile = await _firebaseSqlConnectService.getMyProfile();
+    }
+    return profile!;
+  }
+
+  Future<void> _completeSignIn({String? name}) async {
+    try {
+      _currentUser = await _loadProfile(name: name);
+    } catch (e) {
+      await _firebaseAuthService.signOut();
+      throw LoginException(
+        'Не удалось загрзить профиль. Проверьте соединение. $e',
+      );
+    }
+    notifyListeners();
   }
 }

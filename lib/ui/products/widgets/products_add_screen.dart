@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:warehouse_accounting_app/domain/models/product.dart';
 import 'package:warehouse_accounting_app/ui/products/view_models/products_add_viewmodel.dart';
+import 'package:path_provider/path_provider.dart';
 
 const Map<ProductStatus, String> productStatusLabels = {
   ProductStatus.free: "Свободен",
@@ -22,11 +24,29 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
 
+  final ImagePicker _picker = ImagePicker();
+  XFile? _pickedFile;
+
   Set<ProductStatus> productStatus = {ProductStatus.free};
 
   static const double _fadeHeight = 20;
 
-  void _submitForm() {
+  Future<void> _pickImage(ImageSource source) async {
+    final XFile? image = await _picker.pickImage(
+      source: source,
+      maxWidth: 1080,
+      imageQuality: 85,
+    );
+
+    if (image != null) {
+      setState(() => _pickedFile = image);
+    }
+
+    final directory = await getApplicationDocumentsDirectory();
+    await _pickedFile!.saveTo('${directory.path}/${_pickedFile!.name}');
+  }
+
+  void _submitForm() async {
     if (_formKey.currentState!.validate()) {
       final name = _nameController.text;
       final description = _descriptionController.text;
@@ -34,10 +54,14 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
 
       final vm = context.read<ProductsAddViewModel>();
 
-      vm.addProduct(
+      final directory = await getApplicationDocumentsDirectory();
+
+      await vm.addProduct(
         name: name,
         description: description,
-        imageUrl: "lib/images/placeholder.png",
+        imageUrl: _pickedFile != null
+            ? '${directory.path}/${_pickedFile!.name}'
+            : '/lib/images/placeholder.png',
         status: status,
       );
 
@@ -206,6 +230,20 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
                         ),
                       )
                       .toList(),
+                ),
+              ],
+            ),
+
+            Row(
+              spacing: 10,
+              children: [
+                Text(
+                  "Картинка:",
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                ),
+                IconButton(
+                  onPressed: () => _pickImage(ImageSource.camera),
+                  icon: Icon(Icons.camera_alt_outlined),
                 ),
               ],
             ),

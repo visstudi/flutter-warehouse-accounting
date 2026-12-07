@@ -1,3 +1,5 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +14,12 @@ Future<void> main() async {
 
   await initializeDateFormatting('ru_RU', null);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: kDebugMode
+        ? AndroidDebugProvider()
+        : AndroidPlayIntegrityProvider(),
+    providerApple: kDebugMode ? AppleDebugProvider() : AppleAppAttestProvider(),
+  );
 
   runApp(MultiProvider(providers: providers, child: const MainApp()));
 }
@@ -24,6 +32,7 @@ class MainApp extends StatelessWidget {
     return MaterialApp.router(
       routerConfig: createRouter(context.read()),
       theme: AppTheme.theme,
+      debugShowCheckedModeBanner: false,
     );
   }
 }

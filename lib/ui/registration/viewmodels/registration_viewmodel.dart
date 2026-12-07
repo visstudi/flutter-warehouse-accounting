@@ -7,8 +7,10 @@ class RegistrationViewModel extends ChangeNotifier {
 
   final AuthRepository _authRepository;
   String? _error;
+  bool _loading = false;
 
   String? get error => _error;
+  bool get loading => _loading;
 
   void setError(String? error) {
     _error = error;
@@ -17,6 +19,9 @@ class RegistrationViewModel extends ChangeNotifier {
 
   Future<void> register(String name, String email, String password) async {
     try {
+      _loading = true;
+      notifyListeners();
+
       await _authRepository.register(
         name: name,
         email: email,
@@ -25,6 +30,8 @@ class RegistrationViewModel extends ChangeNotifier {
       setError(null);
     } on RegistrationException catch (e) {
       _error = e.toString();
+    } finally {
+      _loading = false;
       notifyListeners();
     }
   }

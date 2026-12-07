@@ -19,7 +19,7 @@ class Product {
   final ProductStatus status;
   final DateTime? takenAt;
   final String? takenByName;
-  final int? takenById;
+  final String? takenById;
 
   Product copyWith({
     String? id,
@@ -29,7 +29,7 @@ class Product {
     ProductStatus? status,
     DateTime? takenAt,
     String? takenByName,
-    int? takenById,
+    String? takenById,
   }) {
     return Product(
       id: id ?? this.id,
@@ -55,7 +55,7 @@ class Product {
           : ProductStatus.taken,
       takenAt: takenAt != null ? DateTime.parse(takenAt) : null,
       takenByName: map['taken_by_name'] as String?,
-      takenById: map['taken_by_id'] as int?,
+      takenById: map['taken_by_id'] as String?,
     );
   }
 
@@ -65,9 +65,10 @@ class Product {
       'name': name,
       'description': description,
       'image_url': imageUrl,
-      'status': status == ProductStatus.free ? 'free' : 'occupied',
+      'status': status == ProductStatus.free ? 'free' : 'taken',
       'taken_at': takenAt?.toIso8601String(),
-      'taken_by': takenById,
+      'taken_by_id': takenById,
+      'taken_by_name': takenByName,
     };
   }
 }

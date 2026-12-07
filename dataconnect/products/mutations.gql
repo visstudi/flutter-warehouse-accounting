@@ -1,6 +1,12 @@
-mutation CreateProduct($name: String!, $description: String, $imageUrl: String)
-@auth(level: USER)
-@transaction {
+mutation CreateProduct(
+  $id: UUID
+  $name: String!
+  $description: String
+  $imageUrl: String
+  $status: String
+  $takenAt: Timestamp
+  $takenById: String
+) @auth(level: USER) @transaction {
   query @redact {
     user(key: { id_expr: "auth.uid" }) {
       role @check(expr: "this in ['worker', 'admin']")
@@ -8,10 +14,13 @@ mutation CreateProduct($name: String!, $description: String, $imageUrl: String)
   }
   product_insert(
     data: {
+      id: $id
       name: $name
       description: $description
       imageUrl: $imageUrl
-      status: "available"
+      status: $status
+      takenAt: $takenAt
+      takenById: $takenById
     }
   )
 }

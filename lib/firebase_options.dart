@@ -33,7 +33,10 @@ class DefaultFirebaseOptions {
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.windows:
-        return windows;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for windows - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -53,6 +56,7 @@ class DefaultFirebaseOptions {
     projectId: 'warehouse-accounting-d072c',
     storageBucket: 'warehouse-accounting-d072c.firebasestorage.app',
   );
+
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyASYAPFhz4RBTR2L1Ss_d0POH2IgYUSWAg',
     appId: '1:897986209999:ios:cc235eecd79a977eacafba',
@@ -60,14 +64,5 @@ class DefaultFirebaseOptions {
     projectId: 'warehouse-accounting-d072c',
     storageBucket: 'warehouse-accounting-d072c.firebasestorage.app',
     iosBundleId: 'com.example.sandboxApp1',
-  );
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyCsyl36IYEO8A1AODM7_G3T2_rYrNBZaqY',
-    appId: '1:716496212614:web:22c7b4fef1f0e18c703707',
-    messagingSenderId: '716496212614',
-    projectId: 'warehouse-accounting-2dce4',
-    authDomain: 'warehouse-accounting-2dce4.firebaseapp.com',
-    storageBucket: 'warehouse-accounting-2dce4.firebasestorage.app',
-    measurementId: 'G-DCJFJHMWSR',
   );
 }

@@ -35,6 +35,6 @@ class ProductsAddViewModel extends ChangeNotifier {
       takenById: _authRepository.currentUser?.id,
     );
 
-    await _productRepository.addOrUpdateProduct(newProduct);
+    await _productRepository.createOrUpdateProductStatus(newProduct);
   }
 }

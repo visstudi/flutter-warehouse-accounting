@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -81,7 +83,7 @@ class ProductsDetailScreen extends StatelessWidget {
                       tag: 'product-${product.id}',
                       child: AspectRatio(
                         aspectRatio: 1,
-                        child: Image.asset(product.imageUrl),
+                        child: Image.file(File(product.imageUrl)),
                       ),
                     ),
 
@@ -131,8 +133,8 @@ class ProductsDetailScreen extends StatelessWidget {
                 message:
                     'Последний раз был взят\n'
                     '${product.takenByName} '
-                    '${DateFormat.yMMMMd('ru_RU').format(product.takenAt!)} '
-                    'в ${DateFormat.Hm('ru_RU').format(product.takenAt!)}',
+                    '${DateFormat.yMMMMd('ru_RU').format(product.takenAt!.toLocal())} '
+                    'в ${DateFormat.Hm('ru_RU').format(product.takenAt!.toLocal())}',
                 triggerMode: TooltipTriggerMode.tap,
                 showDuration: Duration(days: 1),
                 child: Icon(Icons.help_outline),

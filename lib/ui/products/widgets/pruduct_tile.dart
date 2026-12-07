@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:warehouse_accounting_app/domain/models/product.dart';
@@ -28,7 +30,7 @@ class ProductTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(15),
                 child: AspectRatio(
                   aspectRatio: 1,
-                  child: Image.asset(_product.imageUrl),
+                  child: Image.file(File(_product.imageUrl)),
                 ),
               ),
             ),

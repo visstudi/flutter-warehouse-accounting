@@ -6,7 +6,7 @@ abstract class ProductRepository extends ChangeNotifier {
 
   Future<Product?> getProductById(String id);
 
-  Future<void> addOrUpdateProduct(Product product);
+  Future<void> createOrUpdateProductStatus(Product product);
 
-  Future<void> delete(String id);
+  Future<void> sync();
 }

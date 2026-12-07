@@ -2,6 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 abstract final class AppTheme {
   static ThemeData get theme => ThemeData(
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: Colors.blue[500]!,
+      primary: Colors.blue[500],
+    ),
+
     filledButtonTheme: FilledButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.grey[900],

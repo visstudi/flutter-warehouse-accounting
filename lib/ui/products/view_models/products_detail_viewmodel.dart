@@ -30,6 +30,7 @@ class ProductsDetailViewModel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
+    await _productRepository.sync();
     _product = await _productRepository.getProductById(_id);
 
     _isLoading = false;
@@ -56,7 +57,7 @@ class ProductsDetailViewModel extends ChangeNotifier {
           : _product!.takenById,
     );
 
-    await _productRepository.addOrUpdateProduct(updatedProduct);
+    await _productRepository.createOrUpdateProductStatus(updatedProduct);
     _product = updatedProduct;
     notifyListeners();
   }

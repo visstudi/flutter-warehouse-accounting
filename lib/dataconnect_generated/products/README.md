@@ -127,12 +127,29 @@ The builder pattern allows Data Connect to distinguish between fields that haven
 ```dart
 class CreateProductVariablesBuilder {
   ...
-   CreateProductVariablesBuilder description(String? t) {
+ 
+  CreateProductVariablesBuilder id(String? t) {
+   _id.value = t;
+   return this;
+  }
+  CreateProductVariablesBuilder description(String? t) {
    _description.value = t;
    return this;
   }
   CreateProductVariablesBuilder imageUrl(String? t) {
    _imageUrl.value = t;
+   return this;
+  }
+  CreateProductVariablesBuilder status(String? t) {
+   _status.value = t;
+   return this;
+  }
+  CreateProductVariablesBuilder takenAt(Timestamp? t) {
+   _takenAt.value = t;
+   return this;
+  }
+  CreateProductVariablesBuilder takenById(String? t) {
+   _takenById.value = t;
    return this;
   }
 
@@ -141,8 +158,12 @@ class CreateProductVariablesBuilder {
 ProductsConnector.instance.createProduct(
   name: name,
 )
+.id(id)
 .description(description)
 .imageUrl(imageUrl)
+.status(status)
+.takenAt(takenAt)
+.takenById(takenById)
 .execute();
 ```
 

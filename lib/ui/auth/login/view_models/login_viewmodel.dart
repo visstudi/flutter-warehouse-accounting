@@ -7,12 +7,20 @@ class LoginViewModel extends ChangeNotifier {
 
   final AuthRepository _authRepository;
   String? error;
+  bool _loading = false;
+
+  bool get loading => _loading;
 
   Future<void> login(String email, String password) async {
     try {
+      _loading = true;
+      notifyListeners();
+
       await _authRepository.login(email: email, password: password);
     } on LoginException catch (e) {
       error = e.toString();
+    } finally {
+      _loading = false;
       notifyListeners();
     }
   }

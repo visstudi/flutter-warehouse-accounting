@@ -3,7 +3,7 @@ type Product @table(name: "products", key: "id") {
   name: String @unique
   description: String
   imageUrl: String
-  status: String
+  status: String @default(value: "free")
   takenAt: Timestamp
   takenById: String @col(name: "taken_by")
   takenBy: User @ref(fields: "takenById", references: "id")

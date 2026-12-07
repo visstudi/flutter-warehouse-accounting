@@ -54,146 +54,146 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   Widget build(BuildContext context) {
     final vm = context.watch<RegistrationViewModel>();
 
-    return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Padding(
-              padding: const EdgeInsets.all(25),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 20,
-                children: [
-                  TextFormField(
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return "Введите имя";
-                      }
-                      return null;
-                    },
-                    controller: _nameController,
-                    decoration: InputDecoration(
-                      hint: Text("Имя"),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
+    return Stack(
+      children: [
+        Scaffold(
+          body: Center(child: SingleChildScrollView(child: _form(vm))),
+        ),
+        if (vm.loading) ...[
+          const ModalBarrier(dismissible: false, color: Colors.black54),
+          const Center(child: CircularProgressIndicator()),
+        ],
+      ],
+    );
+  }
 
-                  TextFormField(
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return "Введите логин";
-                      }
-                      if (!RegExp(
-                        r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-                      ).hasMatch(value)) {
-                        return "Введен некорректный адрес email";
-                      }
-                      return null;
-                    },
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: InputDecoration(
-                      hint: Text("Логин (email)"),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-
-                  TextFormField(
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return "Введите пароль";
-                      }
-                      return null;
-                    },
-                    controller: _passwordController,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                      hint: Text("Пароль"),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      suffixIcon: IconButton(
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
-                        },
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  TextFormField(
-                    controller: _passwordConfirmationController,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                      hint: Text("Подтверждение пароля"),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      suffixIcon: IconButton(
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
-                        },
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  if (vm.error != null)
-                    Text(
-                      vm.error!,
-                      style: TextStyle(color: Colors.red),
-                      textAlign: TextAlign.center,
-                    ),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: 10,
-                    children: [
-                      Text("Есть аккаунт?"),
-                      TextButton(
-                        onPressed: () => context.pop(),
-                        child: Text("Вход"),
-                      ),
-                    ],
-                  ),
-
-                  GestureDetector(
-                    onTap: _submitForm,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.grey[900],
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: EdgeInsets.all(15),
-                      child: Center(
-                        child: Text(
-                          "Зарегистрироваться",
-                          style: TextStyle(fontSize: 18, color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+  Widget _form(RegistrationViewModel vm) {
+    return Form(
+      key: _formKey,
+      child: Padding(
+        padding: const EdgeInsets.all(25),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 20,
+          children: [
+            TextFormField(
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return "Введите имя";
+                }
+                return null;
+              },
+              controller: _nameController,
+              decoration: InputDecoration(
+                hint: Text("Имя"),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
-          ),
+
+            TextFormField(
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return "Введите логин";
+                }
+                if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+                    .hasMatch(value)) {
+                  return "Введен некорректный адрес email";
+                }
+                return null;
+              },
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(
+                hint: Text("Логин (email)"),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+
+            TextFormField(
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return "Введите пароль";
+                }
+                return null;
+              },
+              controller: _passwordController,
+              obscureText: _obscurePassword,
+              decoration: InputDecoration(
+                hint: Text("Пароль"),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                suffixIcon: IconButton(
+                  onPressed: () {
+                    setState(() {
+                      _obscurePassword = !_obscurePassword;
+                    });
+                  },
+                  icon: Icon(
+                    _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                  ),
+                ),
+              ),
+            ),
+
+            TextFormField(
+              controller: _passwordConfirmationController,
+              obscureText: _obscurePassword,
+              decoration: InputDecoration(
+                hint: Text("Подтверждение пароля"),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                suffixIcon: IconButton(
+                  onPressed: () {
+                    setState(() {
+                      _obscurePassword = !_obscurePassword;
+                    });
+                  },
+                  icon: Icon(
+                    _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                  ),
+                ),
+              ),
+            ),
+
+            if (vm.error != null)
+              Text(
+                vm.error!,
+                style: TextStyle(color: Colors.red),
+                textAlign: TextAlign.center,
+              ),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 10,
+              children: [
+                Text("Есть аккаунт?"),
+                TextButton(onPressed: () => context.pop(), child: Text("Вход")),
+              ],
+            ),
+
+            GestureDetector(
+              onTap: _submitForm,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[900],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: EdgeInsets.all(15),
+                child: Center(
+                  child: Text(
+                    "Зарегистрироваться",
+                    style: TextStyle(fontSize: 18, color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

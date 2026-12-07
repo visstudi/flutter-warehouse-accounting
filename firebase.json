@@ -1,1 +1,30 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"warehouse-accounting-d072c","appId":"1:897986209999:android:776ffda19f3eff4aacafba","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"warehouse-accounting-d072c","configurations":{"android":"1:897986209999:android:776ffda19f3eff4aacafba","ios":"1:897986209999:ios:cc235eecd79a977eacafba"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "warehouse-accounting-d072c",
+          "appId": "1:897986209999:android:776ffda19f3eff4aacafba",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "warehouse-accounting-d072c",
+          "configurations": {
+            "android": "1:897986209999:android:776ffda19f3eff4aacafba",
+            "ios": "1:897986209999:ios:cc235eecd79a977eacafba"
+          }
+        }
+      }
+    }
+  },
+  "emulators": {
+    "dataconnect": {
+      "dataDir": "dataconnect/.dataconnect/pgliteData"
+    }
+  },
+  "dataconnect": {
+    "source": "dataconnect"
+  }
+}

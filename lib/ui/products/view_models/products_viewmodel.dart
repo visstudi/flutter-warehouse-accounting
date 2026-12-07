@@ -27,6 +27,7 @@ class ProductsViewModel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
+    await _productRepository.sync();
     _products = await _productRepository.getProducts();
 
     _isLoading = false;

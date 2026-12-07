@@ -1,28 +1,19 @@
 import 'package:warehouse_accounting_app/data/repositories/auth/auth_repository.dart';
-import 'package:warehouse_accounting_app/data/services/local/local_db_service.dart';
 import 'package:warehouse_accounting_app/domain/models/user.dart';
-import 'package:warehouse_accounting_app/utils/exceptions.dart';
 
 class AuthRepositoryDev extends AuthRepository {
-  AuthRepositoryDev({required this._localDbService});
+  AuthRepositoryDev();
 
-  final LocalDbService _localDbService;
-  bool _isAuthenticated = false;
-  User? _user;
+  bool _isAuthenticated = true;
+  final User _user = User.create(name: 'admin', role: UserRole.admin);
 
   @override
   Future<bool> get isAuthenticated => Future.value(_isAuthenticated);
 
   @override
   Future<void> login({required String email, required String password}) async {
-    _user = await _localDbService.getUserByLoginPassword(email, password);
-
-    if (_user != null) {
-      _isAuthenticated = true;
-      notifyListeners();
-    } else {
-      throw LoginException("Неверный логин или пароль");
-    }
+    _isAuthenticated = true;
+    notifyListeners();
   }
 
   @override
@@ -36,25 +27,7 @@ class AuthRepositoryDev extends AuthRepository {
     required String name,
     required String email,
     required String password,
-  }) async {
-    try {
-      await _localDbService.getUserByLoginPassword(email, null).then((user) {
-        if (user != null) {
-          throw RegistrationException(
-            "Пользователь с таким email уже существует",
-          );
-        }
-      });
-
-      await _localDbService.insertUser(
-        User.create(name: name, login: email, password: password),
-      );
-
-      notifyListeners();
-    } catch (e) {
-      throw RegistrationException("Ошибка регистрации: ${e.toString()}");
-    }
-  }
+  }) async {}
 
   @override
   User? get currentUser => _user;
