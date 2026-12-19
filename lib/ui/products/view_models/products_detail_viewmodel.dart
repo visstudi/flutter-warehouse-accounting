@@ -24,7 +24,8 @@ class ProductsDetailViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get canChangeStatus =>
       _canChangeStatus &&
-      _authRepository.currentUser!.role.index >= UserRole.worker.index;
+      _authRepository.currentUser!.role.index >= UserRole.worker.index &&
+      _authRepository.currentUser?.id == _product?.takenById;
 
   void load() async {
     _isLoading = true;

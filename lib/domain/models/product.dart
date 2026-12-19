@@ -4,8 +4,8 @@ class Product {
   Product({
     required this.id,
     required this.name,
-    required this.description,
-    required this.imageUrl,
+    this.description,
+    this.imageUrl,
     required this.status,
     this.takenAt,
     this.takenByName,
@@ -14,8 +14,8 @@ class Product {
 
   final String id;
   final String name;
-  final String description;
-  final String imageUrl;
+  final String? description;
+  final String? imageUrl;
   final ProductStatus status;
   final DateTime? takenAt;
   final String? takenByName;
@@ -48,8 +48,8 @@ class Product {
     return Product(
       id: map['id'] as String,
       name: map['name'] as String,
-      description: map['description'] as String,
-      imageUrl: map['image_url'] as String,
+      description: map['description'] as String?,
+      imageUrl: map['image_url'] as String?,
       status: map['status'] == 'free'
           ? ProductStatus.free
           : ProductStatus.taken,

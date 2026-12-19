@@ -1,3 +1,5 @@
+import 'dart:ffi' hide Size;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -22,6 +24,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
   String? _lastScannedCode;
   bool _torchFlag = false;
 
+  bool _isSnackBarVisible = false;
+
   Future<void> _refreshPermissionStatus() async {
     final status = await Permission.camera.status;
     if (!mounted) return;
@@ -42,6 +46,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
     String? actionLabel,
     VoidCallback? onAction,
   ) async {
+    if (_isSnackBarVisible) return;
+
+    _isSnackBarVisible = true;
+
     final controller = ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -53,7 +61,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
       ),
     );
 
-    final reason = await controller.closed;
+    final reason = await controller.closed.then((_) {
+      if (mounted) {
+        _isSnackBarVisible = false;
+      }
+    });
 
     if (reason == SnackBarClosedReason.swipe ||
         reason == SnackBarClosedReason.timeout) {
@@ -90,7 +102,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
             );
           } else {
             await _showSwipeableSnackBar(
-              "Товар не найден",
+              "Предмет не найден",
               vm.canAddProduct ? "Добавить" : null,
               () => context.pushNamed(
                 Routes.productAddName,
@@ -98,6 +110,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
               ),
             );
           }
+        } else {
+          _showSwipeableSnackBar("QR-код не соответствует формату", null, null);
         }
       }
     }
@@ -160,7 +174,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
           ),
         ),
         Align(
-          alignment: AlignmentGeometry.bottomCenter,
+          alignment: Alignment(0, 0.9),
           child: OutlinedButton(
             onPressed: blocked ? openAppSettings : _requestPermission,
             child: Text(blocked ? "Открыть настройки" : "Разрешить"),

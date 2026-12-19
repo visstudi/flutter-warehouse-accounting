@@ -1,11 +1,8 @@
 mutation CreateProduct(
-  $id: UUID
+  $id: UUID!
   $name: String!
   $description: String
   $imageUrl: String
-  $status: String
-  $takenAt: Timestamp
-  $takenById: String
 ) @auth(level: USER) @transaction {
   query @redact {
     user(key: { id_expr: "auth.uid" }) {
@@ -18,9 +15,6 @@ mutation CreateProduct(
       name: $name
       description: $description
       imageUrl: $imageUrl
-      status: $status
-      takenAt: $takenAt
-      takenById: $takenById
     }
   )
 }

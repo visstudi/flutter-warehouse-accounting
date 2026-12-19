@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:warehouse_accounting_app/routing/routes.dart';
 import 'package:warehouse_accounting_app/ui/products/view_models/products_viewmodel.dart';
-import 'package:warehouse_accounting_app/ui/products/widgets/pruduct_tile.dart';
+import 'package:warehouse_accounting_app/ui/products/widgets/product_tile.dart';
 
 class ProductsScreen extends StatelessWidget {
   const new({super.key});
@@ -16,7 +16,7 @@ class ProductsScreen extends StatelessWidget {
       backgroundColor: Colors.grey[200],
       appBar: AppBar(
         backgroundColor: Colors.grey[200],
-        title: const Text('Список товаров'),
+        title: const Text('Каталог оборудования'),
         actions: [
           IconButton(
             icon: const Icon(Icons.qr_code_scanner),
@@ -37,6 +37,35 @@ class ProductsScreen extends StatelessWidget {
               builder: (context, vm, child) {
                 if (vm.isLoading) {
                   return const Center(child: CircularProgressIndicator());
+                }
+
+                if (vm.products.isEmpty) {
+                  return CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 10,
+                            children: [
+                              Icon(
+                                Icons.playlist_remove_outlined,
+                                color: Colors.grey[600],
+                              ),
+                              Text(
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Colors.grey[600]),
+                                'В каталоге отсутствуют записи.\n'
+                                'Потяните сверху, чтобы обновить каталог, или добавьте новую запись',
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
                 }
 
                 return ListView.separated(

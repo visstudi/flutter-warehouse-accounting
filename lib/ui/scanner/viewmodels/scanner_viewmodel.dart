@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:uuid/uuid.dart';
 import 'package:warehouse_accounting_app/data/repositories/auth/auth_repository.dart';
 import 'package:warehouse_accounting_app/data/repositories/products/product_repository.dart';
 import 'package:warehouse_accounting_app/domain/models/user.dart';

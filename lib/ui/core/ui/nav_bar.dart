@@ -15,7 +15,7 @@ class NavBar extends StatelessWidget {
         currentIndex: _navigationShell.currentIndex,
         onTap: (index) => _navigationShell.goBranch(index),
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.list), label: 'Товары'),
+          BottomNavigationBarItem(icon: Icon(Icons.list), label: 'Каталог'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Профиль'),
         ],
       ),

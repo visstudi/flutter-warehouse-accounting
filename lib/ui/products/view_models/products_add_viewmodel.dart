@@ -21,7 +21,7 @@ class ProductsAddViewModel extends ChangeNotifier {
   Future<void> addProduct({
     required String name,
     required String description,
-    required String imageUrl,
+    required String? imageUrl,
     required ProductStatus status,
   }) async {
     final newProduct = Product(
@@ -31,8 +31,12 @@ class ProductsAddViewModel extends ChangeNotifier {
       imageUrl: imageUrl,
       status: status,
       takenAt: status == ProductStatus.taken ? DateTime.now() : null,
-      takenByName: _authRepository.currentUser?.name,
-      takenById: _authRepository.currentUser?.id,
+      takenByName: status == ProductStatus.taken
+          ? _authRepository.currentUser?.name
+          : null,
+      takenById: status == ProductStatus.taken
+          ? _authRepository.currentUser?.id
+          : null,
     );
 
     await _productRepository.createOrUpdateProductStatus(newProduct);

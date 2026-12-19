@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:firebase_data_connect/firebase_data_connect.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +27,7 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
   final ImagePicker _picker = ImagePicker();
   XFile? _pickedFile;
 
-  Set<ProductStatus> productStatus = {ProductStatus.free};
+  Set<ProductStatus> _productStatus = {ProductStatus.free};
 
   static const double _fadeHeight = 20;
 
@@ -50,30 +50,44 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
     if (_formKey.currentState!.validate()) {
       final name = _nameController.text;
       final description = _descriptionController.text;
-      final status = productStatus.first;
+      final status = _productStatus.first;
 
       final vm = context.read<ProductsAddViewModel>();
 
       final directory = await getApplicationDocumentsDirectory();
 
-      await vm.addProduct(
-        name: name,
-        description: description,
-        imageUrl: _pickedFile != null
-            ? '${directory.path}/${_pickedFile!.name}'
-            : '/lib/images/placeholder.png',
-        status: status,
-      );
+      try {
+        await vm.addProduct(
+          name: name,
+          description: description,
+          imageUrl: _pickedFile != null
+              ? '${directory.path}/${_pickedFile!.name}'
+              : null,
+          status: status,
+        );
+      } on DataConnectError {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Ошибка добавления: проверьте уникальность названия"),
+            duration: Duration(seconds: 2),
+            persist: false,
+          ),
+        );
+        return;
+      }
 
       _nameController.clear();
       _descriptionController.clear();
 
       if (vm.id != null) {
+        if (!mounted) return;
         context.pop();
       } else {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Товар успешно добавлен"),
+            content: Text("Предмет успешно добавлен"),
             duration: Duration(seconds: 2),
             persist: false,
           ),
@@ -88,7 +102,7 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
       backgroundColor: Colors.grey[200],
       appBar: AppBar(
         backgroundColor: Colors.grey[200],
-        title: Text("Добавление товара"),
+        title: Text("Добавление предмета"),
       ),
       body: SafeArea(
         child: Column(
@@ -154,19 +168,19 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
               spacing: 10,
               children: [
                 Text(
-                  "Название товара:",
+                  "Название:",
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
                 ),
                 TextFormField(
                   validator: (value) {
                     if (value == null || value == "") {
-                      return "Введите название товара";
+                      return "Введите название";
                     }
                     return null;
                   },
                   controller: _nameController,
                   decoration: InputDecoration(
-                    hint: Text("Название товара"),
+                    hint: Text("Название предмета"),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -180,13 +194,13 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
               spacing: 10,
               children: [
                 Text(
-                  "Описание товара:",
+                  "Описание:",
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
                 ),
                 TextFormField(
                   controller: _descriptionController,
                   decoration: InputDecoration(
-                    hint: Text("Описание товара"),
+                    hint: Text("Описание предмета"),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -210,16 +224,16 @@ class _ProductsAddScreenState extends State<ProductsAddScreen> {
                     backgroundColor: Colors.grey[200],
                     foregroundColor: Colors.black,
                     selectedBackgroundColor:
-                        (productStatus.first == ProductStatus.free)
+                        (_productStatus.first == ProductStatus.free)
                         ? Colors.green
                         : Colors.red,
                     selectedForegroundColor: Colors.white,
                   ),
                   showSelectedIcon: false,
-                  selected: productStatus,
+                  selected: _productStatus,
                   onSelectionChanged: (Set<ProductStatus> newStatus) {
                     setState(() {
-                      productStatus = {newStatus.first};
+                      _productStatus = {newStatus.first};
                     });
                   },
                   segments: productStatusLabels.entries

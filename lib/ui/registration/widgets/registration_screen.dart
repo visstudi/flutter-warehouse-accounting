@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +28,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       final password = _passwordController.text;
       final passwordConfirmation = _passwordConfirmationController.text;
       final vm = context.read<RegistrationViewModel>();
+
+      if (password.length < 6) {
+        vm.setError("Длина пароля не должна быть меньше, чем 6 символов");
+        return;
+      }
 
       if (password != passwordConfirmation) {
         vm.setError("Пароль и его подтверждение не совпадают");

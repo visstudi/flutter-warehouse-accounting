@@ -17,14 +17,27 @@ class ProductsDetailScreen extends StatelessWidget {
   }) async {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => Dialog(
         backgroundColor: Colors.grey[200],
-        content: SizedBox(
-          width: MediaQuery.sizeOf(context).shortestSide * frameFraction,
-          child: QrImageView(
-            data: product.id,
-            version: QrVersions.auto,
-            backgroundColor: Colors.grey[200]!,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadiusGeometry.circular(15),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [
+              Text(textAlign: TextAlign.center, product.id),
+              SizedBox(
+                width: MediaQuery.sizeOf(context).shortestSide * frameFraction,
+                child: QrImageView(
+                  data: product.id,
+                  version: QrVersions.auto,
+                  backgroundColor: Colors.grey[200]!,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -83,13 +96,18 @@ class ProductsDetailScreen extends StatelessWidget {
                       tag: 'product-${product.id}',
                       child: AspectRatio(
                         aspectRatio: 1,
-                        child: Image.file(File(product.imageUrl)),
+                        child: product.imageUrl != null
+                            ? Image.file(File(product.imageUrl!))
+                            : Image.asset('lib/images/placeholder.png'),
                       ),
                     ),
 
                     _statusRow(vm, product),
 
-                    Text(product.description, overflow: TextOverflow.clip),
+                    Text(
+                      product.description ?? '',
+                      overflow: TextOverflow.clip,
+                    ),
                   ],
                 ),
               ),

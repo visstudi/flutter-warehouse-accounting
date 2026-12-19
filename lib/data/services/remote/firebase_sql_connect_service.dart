@@ -1,5 +1,4 @@
 import 'package:firebase_data_connect/firebase_data_connect.dart';
-import 'package:uuid/uuid.dart';
 import 'package:warehouse_accounting_app/dataconnect_generated/products/products.dart';
 import 'package:warehouse_accounting_app/dataconnect_generated/users/users.dart';
 import 'package:warehouse_accounting_app/domain/models/product.dart';
@@ -25,22 +24,15 @@ class FirebaseSqlConnectService {
   }
 
   Future<void> createProduct(
-    String? id,
+    String id,
     String name,
-    String description,
-    String imageUrl,
-    ProductStatus status,
-    DateTime takenAt,
-    String takenById,
+    String? description,
+    String? imageUrl,
   ) async {
     await _productsConnector
-        .createProduct(name: name)
-        .id(id)
+        .createProduct(id: id, name: name)
         .description(description)
         .imageUrl(imageUrl)
-        .status(status.name)
-        .takenAt(Timestamp.fromJson(takenAt.toUtc().toIso8601String()))
-        .takenById(takenById)
         .execute();
   }
 

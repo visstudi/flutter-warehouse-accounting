@@ -115,8 +115,10 @@ ref.subscribe(...);
 ### CreateProduct
 #### Required Arguments
 ```dart
+String id = ...;
 String name = ...;
 ProductsConnector.instance.createProduct(
+  id: id,
   name: name,
 ).execute();
 ```
@@ -127,12 +129,7 @@ The builder pattern allows Data Connect to distinguish between fields that haven
 ```dart
 class CreateProductVariablesBuilder {
   ...
- 
-  CreateProductVariablesBuilder id(String? t) {
-   _id.value = t;
-   return this;
-  }
-  CreateProductVariablesBuilder description(String? t) {
+   CreateProductVariablesBuilder description(String? t) {
    _description.value = t;
    return this;
   }
@@ -140,30 +137,15 @@ class CreateProductVariablesBuilder {
    _imageUrl.value = t;
    return this;
   }
-  CreateProductVariablesBuilder status(String? t) {
-   _status.value = t;
-   return this;
-  }
-  CreateProductVariablesBuilder takenAt(Timestamp? t) {
-   _takenAt.value = t;
-   return this;
-  }
-  CreateProductVariablesBuilder takenById(String? t) {
-   _takenById.value = t;
-   return this;
-  }
 
   ...
 }
 ProductsConnector.instance.createProduct(
+  id: id,
   name: name,
 )
-.id(id)
 .description(description)
 .imageUrl(imageUrl)
-.status(status)
-.takenAt(takenAt)
-.takenById(takenById)
 .execute();
 ```
 
@@ -179,6 +161,7 @@ class OperationResult<Data, Variables> {
 }
 
 final result = await ProductsConnector.instance.createProduct(
+  id: id,
   name: name,
 );
 CreateProductData data = result.data;
@@ -189,9 +172,11 @@ final ref = result.ref;
 Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
 An example of how to use the `Ref` object is shown below:
 ```dart
+String id = ...;
 String name = ...;
 
 final ref = ProductsConnector.instance.createProduct(
+  id: id,
   name: name,
 ).ref();
 ref.execute();

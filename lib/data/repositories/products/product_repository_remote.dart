@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:warehouse_accounting_app/data/repositories/products/product_repository.dart';
 import 'package:warehouse_accounting_app/data/services/local/local_db_service.dart';
 import 'package:warehouse_accounting_app/data/services/remote/firebase_sql_connect_service.dart';
@@ -33,10 +35,16 @@ class ProductRepositoryRemote extends ProductRepository {
         product.name,
         product.description,
         product.imageUrl,
-        product.status,
-        product.takenAt!,
-        product.takenById!,
       );
+
+      if (product.status == ProductStatus.taken) {
+        await _firebaseSqlConnectService.updateProductStatus(
+          product.id,
+          product.status,
+          product.takenAt!,
+          product.takenById!,
+        );
+      }
     } else {
       await _firebaseSqlConnectService.updateProductStatus(
         product.id,
@@ -50,16 +58,18 @@ class ProductRepositoryRemote extends ProductRepository {
   @override
   Future<void> sync() async {
     try {
-      final result = await _firebaseSqlConnectService.getProducts();
+      final result = await _firebaseSqlConnectService.getProducts().timeout(
+        const Duration(seconds: 5),
+      );
       _localDbService.upsertProducts(
         result
             .map(
               (p) => Product(
                 id: p.id,
-                name: p.name ?? 'Product',
-                description: p.description ?? 'Description',
-                imageUrl: p.imageUrl ?? '/lib/images/placeholder.img',
-                status: ProductStatus.values.byName(p.status ?? 'free'),
+                name: p.name!,
+                description: p.description,
+                imageUrl: p.imageUrl,
+                status: ProductStatus.values.byName(p.status!),
                 takenAt: p.takenAt?.toDateTime(),
                 takenById: p.takenBy?.id,
                 takenByName: p.takenBy?.name,
@@ -67,8 +77,8 @@ class ProductRepositoryRemote extends ProductRepository {
             )
             .toList(),
       );
-    } catch (e) {
-      // TODO: Throw network error or smth
+    } on TimeoutException {
+      // Timeout
     }
   }
 }

@@ -20,8 +20,8 @@ part 'get_product.dart';
 class ProductsConnector {
   
   
-  CreateProductVariablesBuilder createProduct ({required String name, }) {
-    return CreateProductVariablesBuilder(dataConnect, name: name,);
+  CreateProductVariablesBuilder createProduct ({required String id, required String name, }) {
+    return CreateProductVariablesBuilder(dataConnect, id: id,name: name,);
   }
   
   

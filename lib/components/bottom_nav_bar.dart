@@ -15,7 +15,7 @@ class BottomNavBar extends StatelessWidget {
       tabBorderRadius: 20,
       onTabChange: onTabChange,
       tabs: [
-        GButton(icon: Icons.list, text: "Список товаров"),
+        GButton(icon: Icons.list, text: "Список предметов"),
         GButton(icon: Icons.person, text: "Аккаунт"),
       ],
     );

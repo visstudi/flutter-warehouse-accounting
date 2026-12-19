@@ -66,7 +66,11 @@ class AuthRepositoryRemote extends AuthRepository {
     try {
       await _firebaseAuthService.signUp(email, password);
     } on fb.FirebaseAuthException catch (e) {
-      throw RegistrationException('Ошибка регистрации: ${e.message}');
+      if (e.code == 'email-already-in-use') {
+        throw RegistrationException(
+          'Ошибка регистрации: пользователь с таким email уже существует.',
+        );
+      }
     }
     await _completeSignIn(name: name);
   }
